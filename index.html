@@ -71,7 +71,7 @@ function draw(){
 $('#name').oninput=e=>{d.name=e.target.value;$('#pillname').hidden=!d.name;$('#hname').textContent=d.name||'';saveLS()};
 $('#add').onclick=()=>{d.routes.push(blank());persist()};
 $('#print').onclick=()=>window.print();
-$('#savefile').onclick=()=>{let fn='Паспорт путешественника — Гуран.json';const nm=(d.name||'').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim();if(nm)fn='Паспорт путешественника — '+nm+'.json';let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.href=u;a.download=fn;a.click();URL.revokeObjectURL(u)};
+$('#savefile').onclick=()=>{const clean=s=>(s||'').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim();let nm=clean(d.name);if(!nm){let p=clean(prompt('Впиши имя участника — оно войдёт в название файла копии:')||'');if(p){d.name=p;$('#name').value=p;$('#pillname').hidden=false;$('#hname').textContent=p;saveLS();nm=p}}let fn='Паспорт путешественника — '+(nm||'Гуран')+'.json';let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.href=u;a.download=fn;a.click();URL.revokeObjectURL(u)};
 const norm=x=>({title:x.title||'',date:x.date||'',km:(x.km??'')+'',done:!!x.done});
 $('#loadfile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.routes))throw 0;d={name:typeof x.name==='string'?x.name:'',routes:x.routes.map(norm)};persist()}catch{alert('Не удалось прочитать файл паспорта.')}e.target.value=''};
 $('#reset').onclick=()=>{if(confirm('Удалить все маршруты и отметки?')){d={name:'',routes:Array.from({length:12},blank)};persist()}};
